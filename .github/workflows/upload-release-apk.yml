@@ -1,0 +1,15 @@
+name: Attach release APK
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fL -o app-release.apk https://cofee-apk-download-7tyo76.freebuff.site/app-release.apk
+      - run: echo "53297ceec69c6ab94ab1d2cbf744f692408d4301dc0503f8d1c3720cbc99c9f2  app-release.apk" | sha256sum -c -
+      - run: gh release upload v1.0.0 app-release.apk --clobber --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
