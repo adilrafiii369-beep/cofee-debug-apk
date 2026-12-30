@@ -18,7 +18,7 @@ jobs:
             echo "::error title=DIAG::url=$u code=$code size=$sz"
             if [ "$code" = "200" ]; then break; fi
           done
-          echo "308779aa3e982ad580bb53fe58ab8361bcd2a4206810f0497086ff95a4e403ed  app-release.apk" | sha256sum -c -
+          echo "e9dd1ac998ec3d251322b7d2f96aa69604a0c178e3bba4f697a1ee6e438cdc57  app-release.apk" | sha256sum -c -
           gh release upload v1.0.0 app-release.apk --clobber --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
