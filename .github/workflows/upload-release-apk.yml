@@ -8,8 +8,17 @@ jobs:
   upload:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -fL -o app-release.apk https://cofee-apk-download-7tyo76.freebuff.site/app-release.apk
-      - run: echo "53297ceec69c6ab94ab1d2cbf744f692408d4301dc0503f8d1c3720cbc99c9f2  app-release.apk" | sha256sum -c -
-      - run: gh release upload v1.0.0 app-release.apk --clobber --repo "$GITHUB_REPOSITORY"
+      - name: Download and upload APK
+        run: |
+          set -x
+          code=000
+          for u in https://cofee-apk-download-7tyo76.freebuff.site/app-release.apk https://cofee-apk-download-7tyo76-preview.freebuff.site/app-release.apk; do
+            code=$(curl -sSL -A "Mozilla/5.0" --retry 4 --retry-delay 5 --retry-all-errors -o app-release.apk -w "%{http_code}" "$u" || true)
+            sz=$(stat -c %s app-release.apk 2>/dev/null || echo none)
+            echo "::error title=DIAG::url=$u code=$code size=$sz"
+            if [ "$code" = "200" ]; then break; fi
+          done
+          echo "53297ceec69c6ab94ab1d2cbf744f692408d4301dc0503f8d1c3720cbc99c9f2  app-release.apk" | sha256sum -c -
+          gh release upload v1.0.0 app-release.apk --clobber --repo "$GITHUB_REPOSITORY"
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
